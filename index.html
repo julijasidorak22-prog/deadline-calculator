@@ -40,14 +40,15 @@
             name="start-date"
             required
           />
-          <span class="form__hint">
+          <!-- Для выбранного срока JS подскажет, от какой даты считать -->
+          <span class="form__hint" id="start-hint">
             Дата вынесения решения, получения документа и т.п. Срок начинается
             на следующий день.
           </span>
         </div>
 
         <!-- Сюда JS будет выводить ошибки валидации -->
-        <p class="form__error" id="form-error"></p>
+        <p class="form__error" id="form-error" role="alert"></p>
 
         <button class="form__button" type="submit">Рассчитать</button>
       </form>
@@ -56,7 +57,24 @@
       <section class="result result_hidden" aria-live="polite">
         <h2 class="result__title">Последний день срока</h2>
         <p class="result__date"></p>
+        <p class="result__left"></p>
         <p class="result__note"></p>
+        <p class="result__warning"></p>
+        <button class="button-secondary" id="ics-button" type="button">
+          Добавить в календарь (.ics)
+        </button>
+      </section>
+
+      <!-- История скрыта, пока нет ни одного расчёта -->
+      <section class="history history_hidden">
+        <div class="history__header">
+          <h2 class="history__title">Последние расчёты</h2>
+          <button class="button-link" id="history-clear" type="button">
+            Очистить
+          </button>
+        </div>
+        <ul class="history__list"></ul>
+        <p class="form__hint">История хранится только в этом браузере.</p>
       </section>
     </main>
 
@@ -71,6 +89,8 @@
     <script src="scripts/data.js"></script>
     <script src="scripts/holidays.js"></script>
     <script src="scripts/dates.js"></script>
+    <script src="scripts/calendar.js"></script>
+    <script src="scripts/history.js"></script>
     <script src="scripts/main.js"></script>
   </body>
 </html>

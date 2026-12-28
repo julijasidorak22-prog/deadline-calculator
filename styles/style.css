@@ -154,6 +154,109 @@
   color: var(--color-muted);
 }
 
+.result__left {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.result__left_expired,
+.result__warning {
+  color: var(--color-error);
+}
+
+.result__warning {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.result__left:empty,
+.result__warning:empty {
+  display: none;
+}
+
+/* ===== Второстепенные кнопки ===== */
+.button-secondary {
+  margin-top: 16px;
+  padding: 10px 14px;
+  font: inherit;
+  color: var(--color-accent);
+  background-color: transparent;
+  border: 1px solid var(--color-accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button-link {
+  padding: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.button-secondary:hover,
+.button-link:hover {
+  color: var(--color-accent-hover);
+}
+
+/* ===== История ===== */
+.history {
+  padding: 24px 32px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+}
+
+.history_hidden {
+  display: none;
+}
+
+.history__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.history__title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.history__list {
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.history__item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.history__button {
+  width: 100%;
+  padding: 10px 0;
+  display: grid;
+  gap: 2px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.history__button:hover .history__name {
+  color: var(--color-accent);
+}
+
+.history__dates {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
 /* ===== Подвал ===== */
 .footer {
   padding: 16px;
@@ -173,7 +276,8 @@
   }
 
   .form,
-  .result {
+  .result,
+  .history {
     padding: 20px;
   }
 

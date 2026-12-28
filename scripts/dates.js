@@ -69,13 +69,27 @@ function isNonWorkingDay(date) {
   return isWeekend(date);
 }
 
-// Есть ли у нас календарь на этот год
-function hasCalendarFor(date) {
-  return calendarYears.includes(date.getFullYear());
+// Годы, праздники которых влияют на расчёт, но не внесены в календарь.
+// Для рабочих дней важен весь период, для месяцев и календарных дней —
+// только окончание срока: там решается, будет ли перенос.
+function getMissingCalendarYears(from, to) {
+  const years = [];
+  for (let year = from.getFullYear(); year <= to.getFullYear(); year += 1) {
+    if (!calendarYears.includes(year)) {
+      years.push(year);
+    }
+  }
+  return years;
+}
+
+// Сколько календарных дней от одной даты до другой (отрицательное — дата прошла).
+// Math.round убирает лишний час при переходе на летнее время.
+function daysBetween(from, to) {
+  return Math.round((to - from) / (24 * 60 * 60 * 1000));
 }
 
 // Если дата выпала на нерабочий день — сдвигаем вперёд до ближайшего рабочего
-// (ст. 193 ГК РФ, ч. 4 ст. 114 АПК РФ, ст. 108 ГПК РФ).
+// (ст. 193 ГК РФ, ч. 4 ст. 114 АПК РФ, ч. 2 ст. 108 ГПК РФ, ч. 2 ст. 93 КАС РФ).
 // while повторяет сдвиг, пока условие верно — так переживём и длинные каникулы.
 function moveToWorkday(date) {
   const result = new Date(date);
@@ -113,9 +127,10 @@ function formatDate(date) {
 // последний день срока в N дней = дата события + N дней.
 // Пример: событие 1-го числа, срок 10 дней → дни со 2-го по 11-е → 1 + 10 = 11.
 //
-// Функция возвращает объект с двумя датами:
+// Функция возвращает объект:
 //   original — день, когда срок истёк бы по календарю;
-//   deadline — итоговый последний день с учётом переноса с выходных.
+//   deadline — итоговый последний день с учётом переноса с выходных;
+//   missingYears — годы, для которых нет производственного календаря.
 // Если они различаются — был перенос, и мы скажем об этом пользователю.
 function calculateDeadline(startDate, type) {
   let original;
@@ -130,8 +145,13 @@ function calculateDeadline(startDate, type) {
     return null; // неизвестная единица — защита от опечатки в data.js
   }
 
+  const deadline = moveToWorkday(original);
+  const calendarFrom =
+    type.unit === "workday" ? addDays(startDate, 1) : original;
+
   return {
     original,
-    deadline: moveToWorkday(original),
+    deadline,
+    missingYears: getMissingCalendarYears(calendarFrom, deadline),
   };
 }
