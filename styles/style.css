@@ -95,6 +95,60 @@
   box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.15);
 }
 
+/* ===== Список с поиском ===== */
+.picker {
+  position: relative;
+}
+
+.picker__input {
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.picker__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  max-height: 320px;
+  overflow-y: auto;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(31, 36, 48, 0.16);
+}
+
+.picker__group {
+  padding: 12px 14px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.picker__option {
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.picker__option:hover,
+.picker__option_active {
+  background-color: var(--color-bg);
+}
+
+.picker__option[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.picker__empty {
+  padding: 14px;
+  color: var(--color-muted);
+}
+
 .form__hint {
   font-size: 14px;
   color: var(--color-muted);

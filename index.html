@@ -18,15 +18,29 @@
       <form class="form" name="deadline-form" novalidate>
         <div class="form__field">
           <label class="form__label" for="deadline-type">Вид срока</label>
-          <!-- Варианты добавляет JS из массива deadlineTypes (data.js) -->
-          <select
-            class="form__input"
-            id="deadline-type"
-            name="deadline-type"
-            required
-          >
-            <option value="" disabled selected>Выберите вид срока</option>
-          </select>
+          <!-- Список с поиском: варианты добавляет JS из массива deadlineTypes -->
+          <div class="picker">
+            <input
+              class="form__input picker__input"
+              type="text"
+              id="deadline-type"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="deadline-options"
+              aria-autocomplete="list"
+              aria-describedby="deadline-basis"
+              placeholder="Выберите или начните вводить"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div
+              class="picker__list"
+              id="deadline-options"
+              role="listbox"
+              aria-label="Виды сроков"
+              hidden
+            ></div>
+          </div>
           <!-- Сюда JS выводит правовое основание выбранного срока -->
           <span class="form__hint" id="deadline-basis"></span>
         </div>
@@ -91,6 +105,8 @@
     <script src="scripts/dates.js"></script>
     <script src="scripts/calendar.js"></script>
     <script src="scripts/history.js"></script>
+    <script src="scripts/search.js"></script>
+    <script src="scripts/type-picker.js"></script>
     <script src="scripts/main.js"></script>
   </body>
 </html>

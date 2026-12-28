@@ -8,14 +8,14 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const context = vm.createContext({ TextEncoder, console });
-const code = ["data", "holidays", "dates", "calendar", "history"]
+const code = ["data", "holidays", "dates", "calendar", "history", "search"]
   .map((name) =>
     fs.readFileSync(path.join(__dirname, `../scripts/${name}.js`), "utf8"),
   )
   .join("\n");
 const app = vm.runInContext(
   `${code}
-  ({ deadlineTypes, calculateDeadline, parseInputDate, toDateKey, buildIcs, addToHistory, daysBetween })`,
+  ({ deadlineTypes, calculateDeadline, parseInputDate, toDateKey, buildIcs, addToHistory, daysBetween, searchDeadlineTypes })`,
   context,
 );
 
@@ -39,6 +39,12 @@ const cases = [
   ["банкротство: месяц, а не 10 дней", "bankruptcy-appeal", "2026-10-15", "2026-11-16"],
   ["кассация ГПК: три месяца", "gpk-cassation", "2026-06-15", "2026-09-15"],
   ["кассация КАС: шесть месяцев", "kas-cassation", "2026-03-16", "2026-09-16"],
+  ["наблюдение: 30 календарных дней", "bankruptcy-claim-observation", "2026-10-01", "2026-11-02"],
+  ["реестр: два месяца, перенос за каникулы", "bankruptcy-claim-register", "2026-11-05", "2027-01-11"],
+  ["собрание кредиторов: 20 календарных дней", "bankruptcy-meeting", "2026-12-01", "2026-12-21"],
+  ["заочное решение: 7 рабочих дней", "gpk-default-cancel", "2026-12-24", "2027-01-13"],
+  ["протокол КАС: 3 рабочих дня", "kas-protocol", "2026-12-28", "2027-01-11"],
+  ["судебные расходы: три месяца", "apk-costs", "2026-11-30", "2027-03-01"],
   ["претензия: календарные дни", "claim-answer", "2026-10-01", "2026-11-02"],
 ];
 
@@ -90,4 +96,25 @@ test("история: без повторов и не больше 10 запис
   });
   assert.equal(records.length, 10);
   assert.equal(records[0].startDate, "2026-03-20");
+});
+
+const find = (query) =>
+  [...app.searchDeadlineTypes(app.deadlineTypes, query)].map((type) => type.id);
+
+test("поиск: другая форма слова, регистр и «ё»", () => {
+  assert.deepEqual(find("РАСХОДЫ"), ["apk-costs", "gpk-costs", "kas-costs"]);
+  assert.ok(find("кассация апк").includes("apk-cassation"));
+  assert.ok(find("упрощенное").includes("gpk-simplified-appeal"));
+});
+
+test("поиск: номер статьи", () => {
+  assert.deepEqual(find("213.24"), ["bankruptcy-claim-register"]);
+  assert.deepEqual(find("ст. 15"), ["bankruptcy-meeting"]); // не ст. 155
+  assert.equal(find("213").length, 2);
+});
+
+test("поиск: слово из подсказки, пустой запрос и нет совпадений", () => {
+  assert.ok(find("реестр").includes("bankruptcy-claim-register"));
+  assert.equal(find("").length, app.deadlineTypes.length);
+  assert.deepEqual(find("ипотека"), []);
 });

@@ -1,6 +1,7 @@
 // ===== Находим элементы на странице =====
 const form = document.querySelector(".form");
-const typeSelect = document.querySelector("#deadline-type");
+const typeInput = document.querySelector("#deadline-type");
+const typeList = document.querySelector("#deadline-options");
 const dateInput = document.querySelector("#start-date");
 const basisHint = document.querySelector("#deadline-basis");
 const startHint = document.querySelector("#start-hint");
@@ -19,22 +20,6 @@ const historyClearButton = document.querySelector("#history-clear");
 
 // Последний расчёт — нужен кнопке «Добавить в календарь»
 let currentResult = null;
-
-// ===== Заполняем выпадающий список, сгруппированный по кодексам =====
-function renderDeadlineOptions(types) {
-  const groups = {};
-  types.forEach((type) => {
-    if (!groups[type.group]) {
-      groups[type.group] = document.createElement("optgroup");
-      groups[type.group].label = type.group;
-      typeSelect.append(groups[type.group]);
-    }
-    const option = document.createElement("option");
-    option.value = type.id;
-    option.textContent = type.title;
-    groups[type.group].append(option);
-  });
-}
 
 // ===== Подписи для единиц измерения =====
 const unitLabels = {
@@ -118,7 +103,7 @@ function showResult(type, startDate, result) {
 const defaultStartHint = startHint.textContent;
 
 function updateHints() {
-  const type = getDeadlineType(typeSelect.value);
+  const type = typePicker.getSelectedType();
   basisHint.textContent = type ? `Основание: ${type.basis}` : "";
   startHint.textContent = type
     ? `${type.start}. Срок начинается на следующий день.`
@@ -148,7 +133,7 @@ function renderHistory() {
     button.append(name, dates);
     // Нажатие возвращает расчёт в форму
     button.addEventListener("click", () => {
-      typeSelect.value = record.typeId;
+      typePicker.select(record.typeId);
       dateInput.value = record.startDate;
       updateHints();
       calculate();
@@ -165,8 +150,9 @@ function calculate() {
   clearError();
 
   // 1. Проверяем, что всё заполнено
-  if (!typeSelect.value) {
-    showError("Выберите вид срока");
+  const type = typePicker.getSelectedType();
+  if (!type) {
+    showError("Выберите вид срока из списка");
     return;
   }
   if (!dateInput.value) {
@@ -180,7 +166,6 @@ function calculate() {
   }
 
   // 2. Считаем
-  const type = getDeadlineType(typeSelect.value);
   const startDate = parseInputDate(dateInput.value);
   const result = calculateDeadline(startDate, type);
 
@@ -209,10 +194,14 @@ form.addEventListener("submit", (evt) => {
 });
 
 // Поля изменились — прячем старый результат, чтобы его не приняли за новый
-typeSelect.addEventListener("change", () => {
-  updateHints();
-  clearError();
-  hideResult();
+const typePicker = createTypePicker({
+  input: typeInput,
+  list: typeList,
+  onChange: () => {
+    updateHints();
+    clearError();
+    hideResult();
+  },
 });
 dateInput.addEventListener("input", () => {
   clearError();
@@ -232,6 +221,5 @@ historyClearButton.addEventListener("click", () => {
 });
 
 // ===== Запуск =====
-renderDeadlineOptions(deadlineTypes);
-updateHints(); // браузер мог восстановить выбор после перезагрузки
+typeInput.value = ""; // браузер мог восстановить текст, но не сам выбор
 renderHistory();
