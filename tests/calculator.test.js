@@ -8,14 +8,14 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const context = vm.createContext({ TextEncoder, console });
-const code = ["data", "holidays", "dates", "calendar", "history", "search"]
+const code = ["data", "holidays", "dates", "calendar", "history", "search", "date-picker"]
   .map((name) =>
     fs.readFileSync(path.join(__dirname, `../scripts/${name}.js`), "utf8"),
   )
   .join("\n");
 const app = vm.runInContext(
   `${code}
-  ({ deadlineTypes, calculateDeadline, parseInputDate, toDateKey, buildIcs, addToHistory, daysBetween, searchDeadlineTypes })`,
+  ({ deadlineTypes, calculateDeadline, parseInputDate, toDateKey, buildIcs, addToHistory, daysBetween, searchDeadlineTypes, formatDateText, parseDateText })`,
   context,
 );
 
@@ -117,4 +117,31 @@ test("поиск: слово из подсказки, пустой запрос 
   assert.ok(find("реестр").includes("bankruptcy-claim-register"));
   assert.equal(find("").length, app.deadlineTypes.length);
   assert.deepEqual(find("ипотека"), []);
+});
+
+test("дата: набор с клавиатуры и вставка", () => {
+  const cases = {
+    "0": "0",
+    "05": "05",
+    "051": "05.1",
+    "05112026": "05.11.2026",
+    "5.": "05.",
+    "5.1.2026": "05.01.2026",
+    "05/11/2026": "05.11.2026",
+    "2026-11-05": "05.11.2026",
+    "05.11.2026 г.": "05.11.2026",
+    "абв": "",
+  };
+  Object.entries(cases).forEach(([text, expected]) =>
+    assert.equal(app.formatDateText(text), expected, text),
+  );
+});
+
+test("дата: проверка, что такой день есть", () => {
+  assert.equal(app.parseDateText("05.11.2026"), "2026-11-05");
+  assert.equal(app.parseDateText("5.11.26"), "2026-11-05");
+  assert.equal(app.parseDateText("29.02.2028"), "2028-02-29");
+  ["31.02.2026", "29.02.2026", "01.13.2026", "00.01.2026", "05.11", ""].forEach(
+    (text) => assert.equal(app.parseDateText(text), "", text),
+  );
 });

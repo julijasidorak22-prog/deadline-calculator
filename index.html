@@ -47,13 +47,67 @@
 
         <div class="form__field">
           <label class="form__label" for="start-date">Дата события</label>
-          <input
-            class="form__input"
-            type="date"
-            id="start-date"
-            name="start-date"
-            required
-          />
+          <!-- Дату можно набрать или выбрать; дни в календаре рисует JS -->
+          <div class="date">
+            <input
+              class="form__input date__input"
+              type="text"
+              id="start-date"
+              inputmode="numeric"
+              placeholder="дд.мм.гггг"
+              autocomplete="off"
+              aria-describedby="start-hint"
+            />
+            <button
+              class="date__toggle"
+              type="button"
+              aria-label="Календарь"
+              aria-expanded="false"
+              aria-controls="date-calendar"
+            ></button>
+            <div class="date__calendar" id="date-calendar" hidden>
+              <div class="date__header">
+                <button
+                  class="date__nav"
+                  type="button"
+                  data-months="-12"
+                  aria-label="Предыдущий год"
+                >
+                  «
+                </button>
+                <button
+                  class="date__nav"
+                  type="button"
+                  data-months="-1"
+                  aria-label="Предыдущий месяц"
+                >
+                  ‹
+                </button>
+                <span class="date__title" aria-live="polite"></span>
+                <button
+                  class="date__nav"
+                  type="button"
+                  data-months="1"
+                  aria-label="Следующий месяц"
+                >
+                  ›
+                </button>
+                <button
+                  class="date__nav"
+                  type="button"
+                  data-months="12"
+                  aria-label="Следующий год"
+                >
+                  »
+                </button>
+              </div>
+              <div class="date__weekdays" aria-hidden="true">
+                <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span
+                ><span>Пт</span><span>Сб</span><span>Вс</span>
+              </div>
+              <div class="date__grid"></div>
+            </div>
+          </div>
           <!-- Для выбранного срока JS подскажет, от какой даты считать -->
           <span class="form__hint" id="start-hint">
             Дата вынесения решения, получения документа и т.п. Срок начинается
@@ -107,6 +161,7 @@
     <script src="scripts/history.js"></script>
     <script src="scripts/search.js"></script>
     <script src="scripts/type-picker.js"></script>
+    <script src="scripts/date-picker.js"></script>
     <script src="scripts/main.js"></script>
   </body>
 </html>

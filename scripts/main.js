@@ -2,7 +2,7 @@
 const form = document.querySelector(".form");
 const typeInput = document.querySelector("#deadline-type");
 const typeList = document.querySelector("#deadline-options");
-const dateInput = document.querySelector("#start-date");
+const dateField = document.querySelector(".date");
 const basisHint = document.querySelector("#deadline-basis");
 const startHint = document.querySelector("#start-hint");
 const errorText = document.querySelector("#form-error");
@@ -134,7 +134,7 @@ function renderHistory() {
     // Нажатие возвращает расчёт в форму
     button.addEventListener("click", () => {
       typePicker.select(record.typeId);
-      dateInput.value = record.startDate;
+      datePicker.setValue(record.startDate);
       updateHints();
       calculate();
       resultBlock.scrollIntoView({ block: "center" });
@@ -155,18 +155,22 @@ function calculate() {
     showError("Выберите вид срока из списка");
     return;
   }
-  if (!dateInput.value) {
+  if (datePicker.isEmpty()) {
     showError("Укажите дату события");
     return;
   }
-  // Браузер принимает и год 0002, если дату набирают с клавиатуры
-  if (dateInput.value < "2000-01-01" || dateInput.value > "2100-12-31") {
+  const dateKey = datePicker.getValue(); // «ГГГГ-ММ-ДД» или пустая строка
+  if (!dateKey) {
+    showError("Такой даты нет — введите день, месяц и год: дд.мм.гггг");
+    return;
+  }
+  if (dateKey < "2000-01-01" || dateKey > "2100-12-31") {
     showError("Проверьте год в дате события");
     return;
   }
 
   // 2. Считаем
-  const startDate = parseInputDate(dateInput.value);
+  const startDate = parseInputDate(dateKey);
   const result = calculateDeadline(startDate, type);
 
   // 3. Защита: в data.js указана неизвестная единица
@@ -180,7 +184,7 @@ function calculate() {
   saveHistory(
     addToHistory(loadHistory(), {
       typeId: type.id,
-      startDate: dateInput.value,
+      startDate: dateKey,
     }),
   );
   renderHistory();
@@ -203,9 +207,12 @@ const typePicker = createTypePicker({
     hideResult();
   },
 });
-dateInput.addEventListener("input", () => {
-  clearError();
-  hideResult();
+const datePicker = createDatePicker({
+  field: dateField,
+  onChange: () => {
+    clearError();
+    hideResult();
+  },
 });
 
 icsButton.addEventListener("click", () => {
